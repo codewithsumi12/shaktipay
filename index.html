@@ -49,7 +49,7 @@ h2{font-size:22px;margin:10px 0 4px}
   <div class="field"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><input id="lpass" type="password" placeholder="Password"></div>
   <div class="row"><a href="#" onclick="show('register');return false">Register</a>
   <label style="color:#0B2A4A"><input type="checkbox" id="remember" checked> Remember Me</label></div>
-  <div class="center"><label><input type="checkbox" id="agree" checked> Agree </label><a href="#" onclick="toast('Privacy: your data stays on this device in this demo.',1);return false"><b>"User Privacy Agreement"</b></a></div>
+  <div class="center"><label><input type="checkbox" id="agree" checked> Agree </label><a href="#" onclick="showPrivacy();return false"><b>"User Privacy Agreement"</b></a></div>
   <button class="btn" onclick="signIn()">Sign In</button>
   <a class="link" href="#" onclick="show('forgot');return false">Forget Password</a>
 </section>
@@ -94,12 +94,44 @@ h2{font-size:22px;margin:10px 0 4px}
   <div id="history"><p class="sub" style="margin-top:10px">Abhi koi transaction nahi hai.</p></div>
 </section>
 
+
+<div id="privacy" class="hidden" style="position:fixed;inset:0;background:rgba(11,42,74,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center">
+  <div style="background:#fff;width:100%;max-width:440px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:24px 22px 30px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <h2 style="margin:0">User Privacy Agreement</h2>
+      <button onclick="hidePrivacy()" style="background:#FFF3E0;border:0;width:34px;height:34px;border-radius:50%;font-size:16px;font-weight:800;color:#9C4A1A;cursor:pointer">✕</button>
+    </div>
+    <p class="sub" style="margin-top:6px">ShaktiPay — Last updated: 24 December 2026</p>
+    <div style="font-size:14px;line-height:1.65;color:#374151;margin-top:14px">
+      <p><b>1. Hum kya data lete hain</b><br>
+      Register karte time aapka naam, phone number aur password liya jata hai. Wallet use karne par balance aur transaction history (Add Money, Send Money, Recharge, Bill Payment) save hoti hai.</p>
+      <p style="margin-top:12px"><b>2. Data kahan save hota hai</b><br>
+      Aapka account data secure database me save hota hai, taaki aap kisi bhi phone ya browser se login karke apna wallet dekh saken. Password kabhi plain text me save nahi hota — wo hashed (encrypted form) me rakha jata hai.</p>
+      <p style="margin-top:12px"><b>3. Data ka use</b><br>
+      Aapka data sirf aapka account chalane, login verify karne, balance aur transaction history dikhane, aur recovery code se password reset karne ke liye use hota hai.</p>
+      <p style="margin-top:12px"><b>4. Data share nahi hota</b><br>
+      Hum aapka naam, phone number ya transaction data kisi teesri party ko bechte ya share nahi karte. Koi advertisement ya tracking ke liye data use nahi hota.</p>
+      <p style="margin-top:12px"><b>5. Recovery code</b><br>
+      Register karne par mila recovery code aapki zimmedari hai. Password bhoolne par yahi code lagega, isliye ise surakshit jagah save karke rakhen aur kisi ke saath share na karen.</p>
+      <p style="margin-top:12px"><b>6. Demo wallet</b><br>
+      ShaktiPay ek demo wallet hai. Isme real paisa, bank account ya UPI transaction nahi hota. Balance aur transactions sirf app ke andar dikhne ke liye hain.</p>
+      <p style="margin-top:12px"><b>7. Aapke adhikar</b><br>
+      Aap kabhi bhi apna account band karne ya apna data delete karwane ke liye humse sampark kar sakte hain. Account delete hone par aapka naam, phone, balance aur history database se hata di jayegi.</p>
+      <p style="margin-top:12px"><b>8. Sampark</b><br>
+      Privacy se juda koi sawaal ho to ShaktiPay team se sampark karen.</p>
+      <p style="margin-top:16px;color:#6B7280;font-size:13px">Sign In karke aap is User Privacy Agreement se sahmat hote hain.</p>
+    </div>
+    <button class="btn" onclick="hidePrivacy()">Samajh Gaya</button>
+  </div>
+</div>
 <div class="ver">v2.0</div>
 <script>
 const $=id=>document.getElementById(id);
 let token=localStorage.getItem('shaktipay_token')||'';
 let me=null;
 function toast(m,ok){const t=$('toast');t.textContent=m;t.className=ok?'ok':'';t.style.display='block';setTimeout(()=>t.style.display='none',3200)}
+function showPrivacy(){$('privacy').classList.remove('hidden')}
+function hidePrivacy(){$('privacy').classList.add('hidden')}
 function show(id){['login','register','forgot','dash'].forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo(0,0)}
 async function api(path,body){
   const r=await fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});
