@@ -44,7 +44,8 @@ h2{font-size:18px;margin-bottom:10px}
       <p id="rmsg"></p>
     </div>
     <div class="card"><h2>Registered Users</h2><div id="users"></div></div>
-    <div class="card"><h2>Login History</h2><div id="logs"></div></div>
+    <div class="card"><h2>✅ Successful Logins</h2><div id="logsOk"></div></div>
+    <div class="card"><h2>❌ Failed Login Attempts</h2><div id="logsFail"></div></div>
   </div>
 </div>
 <script>
@@ -59,9 +60,10 @@ async function load(){
   $('users').innerHTML=d.users.length?d.users.map(u=>
     '<div class="row"><div><b>'+u.name+'</b><small>+91 '+u.phone+' • Register: '+u.created_at+'</small></div><b>₹'+Number(u.balance).toLocaleString('en-IN')+'</b></div>').join('')
     :'<p class="sub">Abhi koi user nahi hai.</p>';
-  $('logs').innerHTML=d.logs.length?d.logs.map(l=>
-    '<div class="row"><div><b>'+(l.name||'Unknown')+'</b><small>+91 '+l.phone+' • '+l.created_at+'</small></div><span class="'+(l.success?'ok':'fail')+'">'+(l.success?'Login Success':'Wrong Password')+'</span></div>').join('')
-    :'<p class="sub">Abhi koi login nahi hua.</p>';
+  const row=l=>'<div class="row"><div><b>'+(l.name||'Unknown')+'</b><small>+91 '+l.phone+' • '+l.created_at+'</small></div><span class="'+(l.success?'ok':'fail')+'">'+(l.success?'Success':'Failed')+'</span></div>';
+  const ok=d.logs.filter(l=>l.success), fail=d.logs.filter(l=>!l.success);
+  $('logsOk').innerHTML=ok.length?ok.map(row).join(''):'<p class="sub">Abhi koi successful login nahi hua.</p>';
+  $('logsFail').innerHTML=fail.length?fail.map(row).join(''):'<p class="sub">Abhi koi failed attempt nahi hai.</p>';
 }
 async function resetPass(){
   const r=await fetch('/api/admin/reset-password',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key},
