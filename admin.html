@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShaktiPay Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Arial,sans-serif}
+body{background:#FFFBF2;color:#0B2A4A;padding:24px 16px 40px}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:24px} h1 i{font-style:normal;color:#F97316}
+.sub{color:#6B7280;font-size:13px;margin-top:4px}
+.card{background:#fff;border:1px solid #F1E4D0;border-radius:18px;padding:18px;margin-top:18px}
+input{width:100%;height:50px;border-radius:14px;border:1px solid #E5E7EB;padding:0 16px;font-size:15px;outline:none;margin-top:10px}
+input:focus{border-color:#F97316}
+.btn{width:100%;height:50px;border:0;border-radius:14px;margin-top:14px;background:linear-gradient(90deg,#FF8A00,#F97316);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+h2{font-size:18px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #F5EBD9;font-size:14px}
+.row small{color:#6B7280;display:block;margin-top:2px}
+.ok{color:#16A34A;font-weight:800}.fail{color:#DC2626;font-weight:800}
+.hidden{display:none}
+#msg{margin-top:12px;font-size:14px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Shakti<i>Pay</i> Admin</h1>
+  <p class="sub">Users aur login history — sirf admin ke liye</p>
+
+  <div class="card" id="gate">
+    <h2>Admin Key dalo</h2>
+    <input id="key" type="password" placeholder="Admin Key">
+    <button class="btn" onclick="load()">Open Dashboard</button>
+    <p id="msg"></p>
+  </div>
+
+  <div id="dash" class="hidden">
+    <div class="card">
+      <h2>Customer Support — Password Reset</h2>
+      <p class="sub">User ka phone aur naya password dalo, phir user ko naya password bata do.</p>
+      <input id="rphone" inputmode="tel" placeholder="User Phone">
+      <input id="rpass" placeholder="Naya Password">
+      <button class="btn" onclick="resetPass()">Reset Password</button>
+      <p id="rmsg"></p>
+    </div>
+    <div class="card"><h2>Registered Users</h2><div id="users"></div></div>
+    <div class="card"><h2>Login History</h2><div id="logs"></div></div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let key='';
+async function load(){
+  key=$('key').value.trim();
+  const r=await fetch('/api/admin/data',{headers:{'x-admin-key':key}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){$('msg').textContent=d.message||'Error';$('msg').style.color='#DC2626';return}
+  $('gate').classList.add('hidden');$('dash').classList.remove('hidden');
+  $('users').innerHTML=d.users.length?d.users.map(u=>
+    '<div class="row"><div><b>'+u.name+'</b><small>+91 '+u.phone+' • Register: '+u.created_at+'</small></div><b>₹'+Number(u.balance).toLocaleString('en-IN')+'</b></div>').join('')
+    :'<p class="sub">Abhi koi user nahi hai.</p>';
+  $('logs').innerHTML=d.logs.length?d.logs.map(l=>
+    '<div class="row"><div><b>'+(l.name||'Unknown')+'</b><small>+91 '+l.phone+' • '+l.created_at+'</small></div><span class="'+(l.success?'ok':'fail')+'">'+(l.success?'Login Success':'Wrong Password')+'</span></div>').join('')
+    :'<p class="sub">Abhi koi login nahi hua.</p>';
+}
+async function resetPass(){
+  const r=await fetch('/api/admin/reset-password',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key},
+    body:JSON.stringify({phone:$('rphone').value,password:$('rpass').value})});
+  const d=await r.json().catch(()=>({}));
+  $('rmsg').textContent=r.ok?'Password reset ho gaya. User ko naya password bata do.':(d.message||'Error');
+  $('rmsg').style.color=r.ok?'#16A34A':'#DC2626';
+}
+</script>
+</body>
+</html>

@@ -21,6 +21,13 @@ export async function ensureTables(db) {
       phone TEXT NOT NULL,
       created_at TEXT NOT NULL
     )`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS login_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      phone TEXT NOT NULL,
+      name TEXT,
+      success INTEGER NOT NULL,
+      created_at TEXT NOT NULL
+    )`),
     db.prepare(`CREATE TABLE IF NOT EXISTS transactions (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       phone TEXT NOT NULL,
@@ -78,4 +85,16 @@ export async function createSession(db, phone) {
 
 export function cleanPhone(phone) {
   return String(phone || '').replace(/\D/g, '').slice(-10);
+}
+
+export function isAdmin(request, env) {
+  const key = request.headers.get('x-admin-key') || '';
+  return Boolean(env.ADMIN_KEY) && key === env.ADMIN_KEY;
+}
+
+export async function logLogin(db, phone, name, success) {
+  try {
+    await db.prepare('INSERT INTO login_logs (phone, name, success, created_at) VALUES (?, ?, ?, ?)')
+      .bind(phone, name || null, success ? 1 : 0, new Date().toISOString()).run();
+  } catch (e) { /* logging must never break login */ }
 }
