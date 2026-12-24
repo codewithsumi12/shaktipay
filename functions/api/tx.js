@@ -16,10 +16,8 @@ export async function onRequestPost({ request, env }) {
     return json({ message: 'Balance kam hai. Pehle Add Money karo.' }, 400);
   }
   const signed = type === 'add' ? amt : -amt;
-  await env.DB.batch([
-    env.DB.prepare('UPDATE users SET balance = balance + ? WHERE phone = ?').bind(signed, phone),
-    env.DB.prepare('INSERT INTO transactions (phone, label, amt, created_at) VALUES (?, ?, ?, ?)')
-      .bind(phone, label, signed, new Date().toISOString()),
-  ]);
+  await env.DB.prepare('UPDATE users SET balance = balance + ? WHERE phone = ?').bind(signed, phone).run();
+  await env.DB.prepare('INSERT INTO transactions (phone, label, amt, created_at) VALUES (?, ?, ?, ?)')
+    .bind(phone, label, signed, new Date().toISOString()).run();
   return json({ user: await getUser(env.DB, phone) });
 }
