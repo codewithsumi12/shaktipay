@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShaktiPay</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{background:#FFFBF2;color:#0B2A4A;min-height:100vh}
+.wrap{max-width:400px;margin:0 auto;padding:28px 20px 40px}
+.logo{width:250px;max-width:80%;display:block;margin:6px auto 4px;}
+.field{position:relative;margin-top:16px}
+.field span{position:absolute;left:20px;top:50%;transform:translateY(-50%);display:flex}
+.field input{width:100%;height:54px;border-radius:27px;border:1px solid #E5E7EB;background:#fff;padding:0 20px 0 54px;font-size:15px;outline:none;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.field input:focus{border-color:#F97316}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:13px;font-weight:700;color:#9C4A1A}
+.row a,.center a{color:#9C4A1A}
+.center{text-align:center;margin-top:18px;font-size:13px}
+input[type=checkbox]{accent-color:#22C55E;width:15px;height:15px;vertical-align:-2px}
+.btn{width:100%;height:54px;border:0;border-radius:27px;margin-top:22px;background:linear-gradient(90deg,#FF8A00,#F97316);color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 10px 22px rgba(249,115,22,.35)}
+.link{display:block;text-align:center;margin-top:18px;font-size:13px;font-weight:700;color:#9C4A1A}
+.ver{position:fixed;right:15px;bottom:12px;font-size:11px;color:#B0B0B0}
+#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#EF4444;color:#fff;font-weight:700;font-size:13px;padding:11px 18px;border-radius:8px;display:none;z-index:9;max-width:92vw;text-align:center}
+#toast.ok{background:#16A34A}
+.hidden{display:none!important}
+h2{font-size:22px;margin:10px 0 4px}
+.sub{color:#6B7280;font-size:13px}
+.card{background:linear-gradient(135deg,#0B2A4A,#123E6B);color:#fff;border-radius:22px;padding:22px;margin-top:18px}
+.card small{opacity:.8}.bal{font-size:34px;font-weight:800;margin-top:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.act{background:#fff;border:1px solid #F1E4D0;border-radius:18px;padding:18px 12px;text-align:center;font-weight:700;cursor:pointer;font-size:14px}
+.act div{margin:0 auto 8px;width:52px;height:52px;border-radius:16px;background:#FFF3E0;display:flex;align-items:center;justify-content:center}
+.tx{background:#fff;border-radius:16px;padding:14px 16px;margin-top:10px;display:flex;justify-content:space-between;font-size:14px}
+.tx small{color:#6B7280;display:block;margin-top:2px}
+.plus{color:#16A34A;font-weight:800}.minus{color:#DC2626;font-weight:800}
+.head{display:flex;align-items:center;gap:10px}.head img{width:46px;height:46px;object-fit:cover;border-radius:50%}
+.head b{font-size:20px}.head b i{font-style:normal;color:#F97316}
+.out{margin-left:auto;background:none;border:0;color:#9C4A1A;font-weight:800;cursor:pointer}
+.demo{background:#FFF3E0;border:1px solid #FDBA74;color:#9C4A1A;border-radius:12px;padding:10px 12px;font-size:12px;margin-top:14px;text-align:center;font-weight:700}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- LOGIN -->
+<section id="login" class="wrap">
+  <img class="logo" src="logo.jpg" alt="ShaktiPay">
+  <div class="field"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span><input id="lphone" inputmode="tel" placeholder="Phone"></div>
+  <div class="field"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><input id="lpass" type="password" placeholder="Password"></div>
+  <div class="row"><a href="#" onclick="show('register');return false">Register</a>
+  <label style="color:#0B2A4A"><input type="checkbox" id="remember" checked> Remember Me</label></div>
+  <div class="center"><label><input type="checkbox" id="agree" checked> Agree </label><a href="#" onclick="toast('Privacy: your data stays on this device in this demo.',1);return false"><b>"User Privacy Agreement"</b></a></div>
+  <button class="btn" onclick="signIn()">Sign In</button>
+  <a class="link" href="#" onclick="show('forgot');return false">Forget Password</a>
+</section>
+
+<!-- REGISTER -->
+<section id="register" class="wrap hidden">
+  <img class="logo" src="logo.jpg" alt="ShaktiPay">
+  <h2>Create Account</h2><p class="sub">Register karke demo wallet shuru karo</p>
+  <div class="field"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span><input id="rname" placeholder="Full Name"></div>
+  <div class="field"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><input id="rphone" inputmode="tel" placeholder="Phone"></div>
+  <div class="field"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><input id="rpass" type="password" placeholder="Password"></div>
+  <div class="field"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><input id="rpass2" type="password" placeholder="Confirm Password"></div>
+  <button class="btn" onclick="register()">Register</button>
+  <a class="link" href="#" onclick="show('login');return false">Back to Sign In</a>
+</section>
+
+<!-- FORGOT -->
+<section id="forgot" class="wrap hidden">
+  <img class="logo" src="logo.jpg" alt="ShaktiPay">
+  <h2>Forget Password</h2><p class="sub">Phone, recovery code aur naya password dalo</p>
+  <div class="field"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><input id="fphone" inputmode="tel" placeholder="Phone"></div>
+  <div class="field"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 4l3 3M14 7l3 3"/></svg></span><input id="fcode" placeholder="Recovery Code"></div>
+  <div class="field"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><input id="fpass" type="password" placeholder="New Password"></div>
+  <button class="btn" onclick="resetPass()">Reset Password</button>
+  <a class="link" href="#" onclick="show('login');return false">Back to Sign In</a>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dash" class="wrap hidden">
+  <div class="head"><img src="logo.jpg" alt=""><b>Shakti<i>Pay</i></b>
+  <button class="out" onclick="logout()">Logout</button></div>
+  <h2 id="hello">Namaste </h2><p class="sub" id="uphone"></p>
+  <div class="card"><small>Wallet Balance</small><div class="bal" id="bal">₹0</div></div>
+  <div class="demo">Demo wallet hai — real paisa / UPI nahi chalta</div>
+  <div class="grid">
+    <div class="act" onclick="money('add')"><div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></div>Add Money</div>
+    <div class="act" onclick="money('send')"><div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></div>Send Money</div>
+    <div class="act" onclick="money('recharge')"><div><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>Mobile Recharge</div>
+    <div class="act" onclick="money('bill')"><div><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg></div>Bill Payment</div>
+  </div>
+  <h2 style="margin-top:24px">Transaction History</h2>
+  <div id="history"><p class="sub" style="margin-top:10px">Abhi koi transaction nahi hai.</p></div>
+</section>
+
+<div class="ver">v2.0</div>
+<script>
+const $=id=>document.getElementById(id);
+let token=localStorage.getItem('shaktipay_token')||'';
+let me=null;
+function toast(m,ok){const t=$('toast');t.textContent=m;t.className=ok?'ok':'';t.style.display='block';setTimeout(()=>t.style.display='none',3200)}
+function show(id){['login','register','forgot','dash'].forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo(0,0)}
+async function api(path,body){
+  const r=await fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.message||'Server error. Dobara try karo.');
+  return d;
+}
+async function register(){
+  const name=$('rname').value.trim(),phone=$('rphone').value.trim(),p=$('rpass').value,p2=$('rpass2').value;
+  if(!name||!phone||!p||!p2)return toast('Please fill all fields!');
+  if(p!==p2)return toast('Passwords do not match!');
+  try{
+    const d=await api('/api/register',{name,phone,password:p});
+    token=d.token;localStorage.setItem('shaktipay_token',token);me=d.user;
+    alert('Account ban gaya!\n\nRecovery Code: '+d.recoveryCode+'\n\nIse save kar lo — password bhoolne par yahi lagega.');
+    openDash();
+  }catch(e){toast(e.message)}
+}
+async function signIn(){
+  const phone=$('lphone').value.trim(),p=$('lpass').value;
+  if(!phone||!p)return toast('Please fill all fields!');
+  if(!$('agree').checked)return toast('Please agree to User Privacy Agreement');
+  try{
+    const d=await api('/api/login',{phone,password:p});
+    token=d.token;me=d.user;
+    if($('remember').checked)localStorage.setItem('shaktipay_token',token);
+    openDash();
+  }catch(e){toast(e.message)}
+}
+async function resetPass(){
+  const phone=$('fphone').value.trim(),code=$('fcode').value.trim().toUpperCase(),p=$('fpass').value;
+  if(!phone||!code||!p)return toast('Please fill all fields!');
+  try{await api('/api/reset',{phone,code,password:p});toast('Password reset ho gaya. Sign In karo.',1);show('login')}
+  catch(e){toast(e.message)}
+}
+function openDash(){
+  if(!me)return show('login');
+  $('hello').textContent='Namaste, '+me.name;
+  $('uphone').textContent='+91 '+me.phone;
+  $('bal').textContent='₹'+Number(me.balance).toLocaleString('en-IN');
+  const tx=me.transactions||[];
+  $('history').innerHTML=tx.length?tx.map(t=>
+    '<div class="tx"><div><b>'+t.label+'</b><small>'+t.when+'</small></div>'+
+    '<div class="'+(t.amt>0?'plus':'minus')+'">'+(t.amt>0?'+':'−')+'₹'+Math.abs(t.amt).toLocaleString('en-IN')+'</div></div>').join('')
+    :'<p class="sub" style="margin-top:10px">Abhi koi transaction nahi hai.</p>';
+  show('dash');
+}
+async function money(type){
+  const labels={add:'Add Money',send:'Send Money',recharge:'Mobile Recharge',bill:'Bill Payment'};
+  let to='';
+  if(type==='send'){to=prompt('Kisko bhejna hai? Phone / UPI ID dalo:');if(!to)return}
+  if(type==='recharge'){to=prompt('Recharge wala mobile number dalo:');if(!to)return}
+  const amt=parseFloat(prompt(labels[type]+' — amount (₹) dalo:'));
+  if(!amt||amt<=0)return toast('Sahi amount dalo.');
+  try{
+    const d=await api('/api/tx',{type,label:labels[type]+(to?' • '+to:''),amt});
+    me=d.user;openDash();toast(labels[type]+' ho gaya',1);
+  }catch(e){toast(e.message)}
+}
+function logout(){token='';me=null;localStorage.removeItem('shaktipay_token');show('login')}
+(async()=>{if(token){try{const d=await api('/api/me');me=d.user;openDash()}catch(e){token='';localStorage.removeItem('shaktipay_token')}}})();
+</script>
+</body>
+</html>
